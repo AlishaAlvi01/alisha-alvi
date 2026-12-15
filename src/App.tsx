@@ -113,7 +113,10 @@ export default function App() {
       >
         <main className={`flex-1 ${showDoor ? "" : "pt-14"}`}>
           {route.view === "hall" || route.view === "door" || !room ? (
-            <Hall onOpenRoom={(roomId) => setHash(`/room/${roomId}`)} />
+            <Hall
+              introReady={introDone}
+              onOpenRoom={(roomId) => setHash(`/room/${roomId}`)}
+            />
           ) : (
             <Room
               room={room}
