@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Door, { wasDoorOpened } from "./components/Door";
 import Footer from "./components/Footer";
 import Hall from "./components/Hall";
 import ProjectModal from "./components/ProjectModal";
@@ -32,6 +33,7 @@ export default function App() {
   const [route, setRoute] = useState<Route>(() =>
     parseHash(window.location.hash),
   );
+  const [introDone, setIntroDone] = useState(() => wasDoorOpened());
 
   useEffect(() => {
     const onHashChange = () => setRoute(parseHash(window.location.hash));
@@ -63,30 +65,36 @@ export default function App() {
     }
   }, [route, room, project]);
 
+  const showDoor = !introDone && (route.view === "hall" || !room);
+
   return (
-    <div className="flex min-h-svh flex-col bg-cream text-ink">
-      <main className="flex-1">
-        {route.view === "hall" || !room ? (
-          <Hall onOpenRoom={(roomId) => setHash(`/room/${roomId}`)} />
-        ) : (
-          <Room
-            room={room}
-            onBack={() => setHash("/")}
-            onOpenProject={(projectId) =>
-              setHash(`/room/${room.id}/${projectId}`)
-            }
+    <>
+      <div className="flex min-h-svh flex-col bg-cream text-ink">
+        <main className="flex-1">
+          {route.view === "hall" || !room ? (
+            <Hall onOpenRoom={(roomId) => setHash(`/room/${roomId}`)} />
+          ) : (
+            <Room
+              room={room}
+              onBack={() => setHash("/")}
+              onOpenProject={(projectId) =>
+                setHash(`/room/${room.id}/${projectId}`)
+              }
+            />
+          )}
+        </main>
+
+        <Footer />
+
+        {room && project ? (
+          <ProjectModal
+            project={project}
+            onClose={() => setHash(`/room/${room.id}`)}
           />
-        )}
-      </main>
+        ) : null}
+      </div>
 
-      <Footer />
-
-      {room && project ? (
-        <ProjectModal
-          project={project}
-          onClose={() => setHash(`/room/${room.id}`)}
-        />
-      ) : null}
-    </div>
+      {showDoor ? <Door onComplete={() => setIntroDone(true)} /> : null}
+    </>
   );
 }
