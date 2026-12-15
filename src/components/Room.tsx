@@ -1,17 +1,11 @@
+import { useState, type CSSProperties } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { accentThemes, isComingSoonProject } from "../accents";
 import {
-  type AccentColor,
   type Project,
   type Room as RoomData,
 } from "../content";
-
-const accentClasses: Record<AccentColor, string> = {
-  teal: "bg-teal",
-  mint: "bg-mint",
-  coral: "bg-coral",
-  saffron: "bg-saffron",
-  sky: "bg-sky",
-  walnut: "bg-walnut",
-};
+import "./Room.css";
 
 type RoomProps = {
   room: RoomData;
@@ -19,107 +13,213 @@ type RoomProps = {
   onOpenProject: (projectId: string) => void;
 };
 
+function JaaliOrnament() {
+  return (
+    <svg
+      className="coming-soon-ornament"
+      viewBox="0 0 48 48"
+      aria-hidden="true"
+    >
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        d="M24 4 L44 24 L24 44 L4 24 Z M24 12 L36 24 L24 36 L12 24 Z"
+      />
+      <circle cx="24" cy="24" r="3" fill="none" stroke="currentColor" strokeWidth="1.25" />
+    </svg>
+  );
+}
+
+function ProjectCardImage({ project }: { project: Project }) {
+  const shot = project.screenshots[0];
+  const [failed, setFailed] = useState(false);
+  const showPlaceholder = !shot || failed;
+
+  return (
+    <div className="project-frame-image" aria-hidden={showPlaceholder}>
+      {showPlaceholder ? (
+        <div className="project-placeholder" />
+      ) : (
+        <img
+          src={shot.src}
+          alt={shot.alt}
+          loading="lazy"
+          onError={() => setFailed(true)}
+        />
+      )}
+    </div>
+  );
+}
+
 function ProjectCard({
   project,
-  accent,
+  index,
   onOpen,
 }: {
   project: Project;
-  accent: AccentColor;
+  index: number;
   onOpen: () => void;
 }) {
+  const reducedMotion = useReducedMotion();
+
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className="group flex h-full w-full flex-col border border-ink/10 bg-white/40 p-5 text-left transition-colors hover:border-ink/25 hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+    <motion.article
+      className="project-frame"
+      initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={
+        reducedMotion
+          ? { duration: 0 }
+          : { duration: 0.35, delay: index * 0.06, ease: "easeOut" }
+      }
     >
-      <span
-        className={`mb-3 block h-1 w-8 ${accentClasses[accent]}`}
-        aria-hidden="true"
-      />
-      <h3 className="font-heading text-lg font-semibold text-ink">
-        {project.title}
-      </h3>
-      <p className="mt-2 flex-1 text-sm leading-relaxed text-ink/75">
-        {project.oneLiner}
-      </p>
-      <div className="mt-4 flex flex-wrap gap-1.5">
-        {project.stack.slice(0, 3).map((item) => (
-          <span
-            key={item}
-            className="bg-ink/5 px-2 py-0.5 text-xs text-ink/70"
-          >
-            {item}
-          </span>
-        ))}
-        {project.stack.length > 3 ? (
-          <span className="px-1 text-xs text-ink/50">
-            +{project.stack.length - 3}
-          </span>
-        ) : null}
+      <ProjectCardImage project={project} />
+
+      <div className="project-frame-body">
+        <div className="project-frame-title-row">
+          <h3 className="project-frame-title">{project.title}</h3>
+          {project.openSource ? (
+            <span className="project-os-badge">Open source</span>
+          ) : null}
+        </div>
+
+        <p className="project-frame-oneliner">{project.oneLiner}</p>
+
+        <ul className="project-stack" aria-label="Tech stack">
+          {project.stack.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+
+        <div className="project-actions">
+          <button type="button" className="primary" onClick={onOpen}>
+            Details
+          </button>
+          {project.links.github ? (
+            <a
+              href={project.links.github}
+              target="_blank"
+              rel="noreferrer"
+            >
+              GitHub
+            </a>
+          ) : null}
+          {project.links.demo ? (
+            <a href={project.links.demo} target="_blank" rel="noreferrer">
+              Demo
+            </a>
+          ) : null}
+        </div>
       </div>
-      <p className="mt-4 text-sm font-medium text-teal group-hover:underline">
-        View project →
-      </p>
-    </button>
+    </motion.article>
+  );
+}
+
+function ComingSoon({ index }: { index: number }) {
+  const reducedMotion = useReducedMotion();
+
+  return (
+    <motion.div
+      className="coming-soon-frame"
+      role="status"
+      initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={
+        reducedMotion
+          ? { duration: 0 }
+          : { duration: 0.35, delay: index * 0.06, ease: "easeOut" }
+      }
+    >
+      <JaaliOrnament />
+      <h3>Coming soon</h3>
+      <p>This room is still being furnished. Check back for the full story.</p>
+    </motion.div>
   );
 }
 
 export default function Room({ room, onBack, onOpenProject }: RoomProps) {
+  const theme = accentThemes[room.accent];
+  const comingSoon = room.projects.every(isComingSoonProject);
+  const liveProjects = comingSoon
+    ? []
+    : room.projects.filter((p) => !isComingSoonProject(p));
+
+  const style = {
+    "--room-accent": theme.solid,
+    "--room-wall": theme.wall,
+    "--room-pattern": theme.pattern,
+    "--room-on-accent": theme.onSolid,
+    "--room-plate-wash": theme.plateWash,
+  } as CSSProperties;
+
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-5 py-12 sm:px-8 sm:py-16">
-      <div>
-        <button
-          type="button"
-          onClick={onBack}
-          className="text-sm font-medium text-ink/60 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-        >
-          ← Back to hall
-        </button>
-      </div>
+    <div className="room" style={style}>
+      <div className="room-wall-pattern" aria-hidden="true" />
+      <div className="room-lamp" aria-hidden="true" />
+      <div className="room-floor" aria-hidden="true" />
 
-      <header className="max-w-2xl">
-        <span
-          className={`mb-4 block h-1.5 w-14 ${accentClasses[room.accent]}`}
-          aria-hidden="true"
-        />
-        <h1 className="font-heading text-3xl font-semibold tracking-tight text-ink sm:text-4xl md:text-5xl">
-          {room.name}
-        </h1>
-        <p className="mt-2 font-heading text-lg font-medium text-ink/80">
-          {room.role}
-        </p>
-        {room.period ? (
-          <p className="mt-1 text-sm uppercase tracking-wide text-ink/50">
-            {room.period}
-          </p>
-        ) : null}
-        {room.intro ? (
-          <p className="mt-5 text-base leading-relaxed text-ink/80">
-            {room.intro}
-          </p>
-        ) : null}
-      </header>
-
-      <section aria-labelledby="projects-heading">
-        <h2
-          id="projects-heading"
-          className="font-heading text-2xl font-semibold text-ink"
-        >
-          Projects
-        </h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {room.projects.map((project) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              accent={room.accent}
-              onOpen={() => onOpenProject(project.id)}
+      <div className="room-inner">
+        <button type="button" className="room-back-door" onClick={onBack}>
+          <svg
+            className="room-back-door-icon"
+            viewBox="0 0 24 30"
+            aria-hidden="true"
+          >
+            <rect
+              x="3"
+              y="2"
+              width="18"
+              height="26"
+              rx="1"
+              fill="#3d2618"
+              stroke="#e8c878"
+              strokeWidth="1.2"
             />
-          ))}
-        </div>
-      </section>
+            <rect x="6" y="5" width="5.5" height="7" fill="#2a1810" stroke="#8b6348" strokeWidth="0.7" />
+            <rect x="12.5" y="5" width="5.5" height="7" fill="#2a1810" stroke="#8b6348" strokeWidth="0.7" />
+            <rect x="6" y="14" width="5.5" height="7" fill="#2a1810" stroke="#8b6348" strokeWidth="0.7" />
+            <rect x="12.5" y="14" width="5.5" height="7" fill="#2a1810" stroke="#8b6348" strokeWidth="0.7" />
+            <circle cx="16.5" cy="18" r="1.4" fill="#c9a24a" />
+          </svg>
+          Back to hall
+        </button>
+
+        <header className="room-header">
+          <div className="room-nameplate">
+            <div className="room-nameplate-wash" aria-hidden="true" />
+            <h1>{room.name}</h1>
+            <p className="room-nameplate-role">{room.role}</p>
+            {room.period ? (
+              <p className="room-nameplate-period">{room.period}</p>
+            ) : null}
+          </div>
+          {room.intro ? (
+            <p className="room-intro">{room.intro}</p>
+          ) : null}
+        </header>
+
+        <section aria-labelledby="projects-heading">
+          <h2 id="projects-heading" className="sr-only">
+            Projects
+          </h2>
+
+          <div className="room-projects">
+            {comingSoon ? (
+              <ComingSoon index={0} />
+            ) : (
+              liveProjects.map((project, index) => (
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  index={index}
+                  onOpen={() => onOpenProject(project.id)}
+                />
+              ))
+            )}
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
