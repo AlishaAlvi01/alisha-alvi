@@ -30,8 +30,13 @@
   padding: 0.35rem 0.5rem;
 }
 
-.door-skip:hover {
+.door-skip:hover:not(:disabled) {
   opacity: 1;
+}
+
+.door-skip:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .door-skip:focus-visible {

@@ -5,11 +5,15 @@ import "./Door.css";
 const STORAGE_KEY = "portfolio-door-opened";
 const OPEN_MS = 1200;
 const ENTER_MS = 800;
+const RETURN_MS = 900;
 
-type DoorPhase = "idle" | "opening" | "entering" | "done";
+type DoorPhase = "returning" | "idle" | "opening" | "entering" | "done";
 
 type DoorProps = {
   onComplete: () => void;
+  /** Play pull-back + door-close, then settle on the closed door. */
+  returning?: boolean;
+  onReturnComplete?: () => void;
 };
 
 function markDoorOpened() {
@@ -25,6 +29,14 @@ export function wasDoorOpened(): boolean {
     return sessionStorage.getItem(STORAGE_KEY) === "1";
   } catch {
     return false;
+  }
+}
+
+export function clearDoorOpened() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    /* private mode / blocked storage */
   }
 }
 
@@ -316,11 +328,21 @@ function StoneArch() {
   );
 }
 
-export default function Door({ onComplete }: DoorProps) {
+export default function Door({
+  onComplete,
+  returning = false,
+  onReturnComplete,
+}: DoorProps) {
   const reducedMotion = useReducedMotion();
-  const [phase, setPhase] = useState<DoorPhase>("idle");
+  const [phase, setPhase] = useState<DoorPhase>(
+    returning ? "returning" : "idle",
+  );
+  /** After a return starts, flip to true on the next frame to animate closed. */
+  const [returnSettling, setReturnSettling] = useState(false);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
+  const onReturnCompleteRef = useRef(onReturnComplete);
+  onReturnCompleteRef.current = onReturnComplete;
 
   const skip = () => {
     markDoorOpened();
@@ -339,6 +361,22 @@ export default function Door({ onComplete }: DoorProps) {
   };
 
   useEffect(() => {
+    if (phase !== "returning") return;
+
+    const frame = window.requestAnimationFrame(() => setReturnSettling(true));
+    const duration = reducedMotion ? 400 : RETURN_MS;
+    const id = window.setTimeout(() => {
+      setPhase("idle");
+      onReturnCompleteRef.current?.();
+    }, duration);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(id);
+    };
+  }, [phase, reducedMotion]);
+
+  useEffect(() => {
     if (phase !== "opening") return;
     const id = window.setTimeout(() => setPhase("entering"), OPEN_MS);
     return () => window.clearTimeout(id);
@@ -355,37 +393,68 @@ export default function Door({ onComplete }: DoorProps) {
     return () => window.clearTimeout(id);
   }, [phase, reducedMotion]);
 
-  const doorsOpen = phase === "opening" || phase === "entering" || phase === "done";
+  const isReturning = phase === "returning";
   const entering = phase === "entering" || phase === "done";
+
+  const doorsOpen = isReturning
+    ? !reducedMotion && !returnSettling
+    : phase === "opening" || phase === "entering" || phase === "done";
+
+  const sceneScale = isReturning
+    ? reducedMotion || returnSettling
+      ? 1
+      : 6
+    : entering && !reducedMotion
+      ? 6
+      : 1;
+
+  const overlayOpacity = entering ? 0 : 1;
+
+  const returnTransitionSec = reducedMotion ? 0.4 : RETURN_MS / 1000;
+  const openTransitionSec = reducedMotion ? 0 : OPEN_MS / 1000;
+  const enterTransitionSec = reducedMotion ? 0.4 : ENTER_MS / 1000;
 
   return (
     <motion.div
       className="door-overlay"
       role="dialog"
       aria-label="Entrance"
-      initial={false}
-      animate={{ opacity: entering ? 0 : 1 }}
+      initial={
+        isReturning
+          ? reducedMotion
+            ? { opacity: 0 }
+            : { opacity: 1 }
+          : false
+      }
+      animate={{ opacity: overlayOpacity }}
       transition={{
-        duration: reducedMotion ? 0.4 : ENTER_MS / 1000,
-        ease: "easeIn",
+        duration: isReturning
+          ? returnTransitionSec
+          : entering
+            ? enterTransitionSec
+            : 0,
+        ease: entering ? "easeIn" : "easeOut",
       }}
     >
-      <button type="button" className="door-skip" onClick={skip}>
+      <button
+        type="button"
+        className="door-skip"
+        onClick={skip}
+        disabled={isReturning}
+      >
         Skip intro
       </button>
 
       <motion.div
         className="door-scene"
-        initial={false}
-        animate={
-          entering
-            ? reducedMotion
-              ? { scale: 1 }
-              : { scale: 6 }
-            : { scale: 1 }
+        initial={
+          isReturning && !reducedMotion ? { scale: 6 } : false
         }
+        animate={{ scale: sceneScale }}
         transition={{
-          duration: reducedMotion ? 0.4 : ENTER_MS / 1000,
+          duration: isReturning
+            ? returnTransitionSec
+            : enterTransitionSec,
           ease: [0.45, 0.05, 0.55, 0.95],
         }}
       >
@@ -397,11 +466,17 @@ export default function Door({ onComplete }: DoorProps) {
           {/* warm light behind doors */}
           <motion.div
             className="door-light"
-            initial={{ opacity: 0 }}
+            initial={
+              isReturning && !reducedMotion ? { opacity: 1 } : { opacity: 0 }
+            }
             animate={{ opacity: doorsOpen ? 1 : 0 }}
             transition={{
-              duration: reducedMotion ? 0.3 : OPEN_MS / 1000,
-              ease: "easeOut",
+              duration: isReturning
+                ? returnTransitionSec
+                : reducedMotion
+                  ? 0.3
+                  : openTransitionSec,
+              ease: isReturning ? "easeIn" : "easeOut",
             }}
             aria-hidden="true"
           />
@@ -409,10 +484,16 @@ export default function Door({ onComplete }: DoorProps) {
           <div className="door-leaves" aria-hidden="true">
             <motion.div
               className="door-panel door-panel-left"
-              initial={false}
-              animate={{ rotateY: doorsOpen && !reducedMotion ? -105 : 0 }}
+              initial={
+                isReturning && !reducedMotion ? { rotateY: -105 } : false
+              }
+              animate={{
+                rotateY: doorsOpen && !reducedMotion ? -105 : 0,
+              }}
               transition={{
-                duration: reducedMotion ? 0 : OPEN_MS / 1000,
+                duration: isReturning
+                  ? returnTransitionSec
+                  : openTransitionSec,
                 ease: [0.4, 0.0, 0.2, 1],
               }}
             >
@@ -420,10 +501,16 @@ export default function Door({ onComplete }: DoorProps) {
             </motion.div>
             <motion.div
               className="door-panel door-panel-right"
-              initial={false}
-              animate={{ rotateY: doorsOpen && !reducedMotion ? 105 : 0 }}
+              initial={
+                isReturning && !reducedMotion ? { rotateY: 105 } : false
+              }
+              animate={{
+                rotateY: doorsOpen && !reducedMotion ? 105 : 0,
+              }}
               transition={{
-                duration: reducedMotion ? 0 : OPEN_MS / 1000,
+                duration: isReturning
+                  ? returnTransitionSec
+                  : openTransitionSec,
                 ease: [0.4, 0.0, 0.2, 1],
               }}
             >
