@@ -1,148 +1,92 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import cloudflareLogo from './assets/cloudflare.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useEffect, useState } from "react";
+import Footer from "./components/Footer";
+import Hall from "./components/Hall";
+import ProjectModal from "./components/ProjectModal";
+import Room from "./components/Room";
+import { getProject, getRoom } from "./content";
 
-function App() {
-  const [count, setCount] = useState(0)
-  const [name, setName] = useState('unknown')
+type Route =
+  | { view: "hall" }
+  | { view: "room"; roomId: string; projectId?: string };
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started with Cloudflare</h1>
-          <p>
-            Edit <code>src/App.tsx</code> or <code>worker/index.ts</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <ul style={{ display: 'flex', gap: '1rem', listStyle: 'none', padding: 0 }}>
-          <li>
-            <button
-              className="counter"
-              onClick={() => setCount((count) => count + 1)}
-            >
-              Count is {count}
-            </button>
-          </li>
-          <li>
-          <button
-            className="counter"
-            onClick={() => {
-              fetch('/api/')
-                .then((res) => res.json())
-                .then((data) => setName(data.name))
-            }}
-            aria-label='get name'
-          >
-            Name from API is: {name}
-          </button>
-          </li>
-        </ul>
+function parseHash(hash: string): Route {
+  const path = hash.replace(/^#/, "") || "/";
+  const parts = path.split("/").filter(Boolean);
 
+  if (parts[0] === "room" && parts[1]) {
+    return {
+      view: "room",
+      roomId: parts[1],
+      projectId: parts[2],
+    };
+  }
 
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-            <li>
-              <a href="https://workers.cloudflare.com/" target="_blank">
-                <img className="button-icon" src={cloudflareLogo} alt="" />
-                Workers Docs
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+  return { view: "hall" };
 }
 
-export default App
+function setHash(path: string) {
+  window.location.hash = path;
+}
+
+export default function App() {
+  const [route, setRoute] = useState<Route>(() =>
+    parseHash(window.location.hash),
+  );
+
+  useEffect(() => {
+    const onHashChange = () => setRoute(parseHash(window.location.hash));
+    window.addEventListener("hashchange", onHashChange);
+
+    if (!window.location.hash || window.location.hash === "#") {
+      setHash("/");
+    }
+
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  const room =
+    route.view === "room" ? getRoom(route.roomId) : undefined;
+  const project =
+    route.view === "room" && route.projectId
+      ? getProject(route.roomId, route.projectId)
+      : undefined;
+
+  useEffect(() => {
+    if (route.view === "room" && !room) {
+      setHash("/");
+    }
+  }, [route, room]);
+
+  useEffect(() => {
+    if (route.view === "room" && route.projectId && room && !project) {
+      setHash(`/room/${route.roomId}`);
+    }
+  }, [route, room, project]);
+
+  return (
+    <div className="flex min-h-svh flex-col bg-cream text-ink">
+      <main className="flex-1">
+        {route.view === "hall" || !room ? (
+          <Hall onOpenRoom={(roomId) => setHash(`/room/${roomId}`)} />
+        ) : (
+          <Room
+            room={room}
+            onBack={() => setHash("/")}
+            onOpenProject={(projectId) =>
+              setHash(`/room/${room.id}/${projectId}`)
+            }
+          />
+        )}
+      </main>
+
+      <Footer />
+
+      {room && project ? (
+        <ProjectModal
+          project={project}
+          onClose={() => setHash(`/room/${room.id}`)}
+        />
+      ) : null}
+    </div>
+  );
+}
