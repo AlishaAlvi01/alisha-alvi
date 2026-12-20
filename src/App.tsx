@@ -2,9 +2,12 @@ import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import ProjectModal from "./components/ProjectModal";
 import {
+  featuredWork,
+  otherExperience,
   profile,
-  rooms,
+  projectGroups,
   services,
+  type Experience,
   type Project,
   type Room,
 } from "./content";
@@ -40,36 +43,36 @@ function Hero({ reduced }: { reduced: boolean }) {
   return (
     <section
       id="top"
-      className="relative mx-auto flex min-h-[calc(100svh-4.5rem)] w-full max-w-6xl flex-col justify-center px-5 pb-16 pt-10 sm:px-8 sm:pb-24 sm:pt-16"
+      className="relative mx-auto w-full max-w-6xl px-5 pb-14 pt-12 sm:px-8 sm:pb-20 sm:pt-16"
     >
       <div className="orb orb-a" aria-hidden="true" />
       <div className="orb orb-b" aria-hidden="true" />
 
-      <motion.p
-        className="font-heading text-[clamp(3.4rem,12vw,8.5rem)] leading-[0.9] font-extrabold tracking-[-0.05em] text-ink"
+      <motion.h1
+        className="font-heading text-[clamp(2.75rem,9vw,6.5rem)] leading-[0.92] font-extrabold tracking-[-0.05em] text-ink"
         initial={reduced ? false : { opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
       >
         {profile.name}
-      </motion.p>
+      </motion.h1>
 
       <motion.div
-        className="mt-8 max-w-2xl"
+        className="mt-6 max-w-2xl"
         initial={reduced ? false : { opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: reduced ? 0 : 0.12, ease: "easeOut" }}
       >
-        <h1 className="font-heading text-2xl font-bold text-ink sm:text-3xl">
+        <p className="font-heading text-xl font-bold text-ink sm:text-2xl">
           {profile.title}
-        </h1>
+        </p>
         <p className="mt-3 text-lg leading-relaxed text-muted sm:text-xl">
           {profile.pitch}
         </p>
       </motion.div>
 
       <motion.div
-        className="mt-9 flex flex-wrap items-center gap-3"
+        className="mt-8 flex flex-wrap items-center gap-3"
         initial={reduced ? false : { opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, delay: reduced ? 0 : 0.24, ease: "easeOut" }}
@@ -110,7 +113,7 @@ function Services({ reduced }: { reduced: boolean }) {
   return (
     <section
       id="services"
-      className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-28"
+      className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-24"
       aria-labelledby="services-heading"
     >
       <motion.div
@@ -199,7 +202,7 @@ function ProjectRow({
       <span className="text-sm leading-relaxed text-muted sm:text-base">
         {project.oneLiner}
       </span>
-      <span className="text-sm font-semibold text-teal opacity-0 transition group-hover:opacity-100 sm:justify-self-end">
+      <span className="text-sm font-semibold text-teal sm:justify-self-end">
         Details →
       </span>
     </motion.button>
@@ -215,10 +218,12 @@ function FeaturedWork({
   onOpenProject: (projectId: string) => void;
   reduced: boolean;
 }) {
+  let rowIndex = 0;
+
   return (
     <section
       id="work"
-      className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-28"
+      className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-24"
       aria-labelledby="work-heading"
     >
       <motion.div
@@ -247,31 +252,50 @@ function FeaturedWork({
         ) : null}
       </motion.div>
 
-      <div className="mt-10 border-t border-line">
-        {room.projects.map((project, index) => (
-          <ProjectRow
-            key={project.id}
-            project={project}
-            index={index}
-            reduced={reduced}
-            onOpen={() => onOpenProject(project.id)}
-          />
-        ))}
+      <div className="mt-10 space-y-10">
+        {projectGroups.map((group) => {
+          const projects = room.projects.filter(
+            (project) => project.group === group.id,
+          );
+          if (projects.length === 0) return null;
+
+          return (
+            <div key={group.id}>
+              <h3 className="mb-1 font-heading text-sm font-bold tracking-[0.08em] text-teal uppercase">
+                {group.label}
+              </h3>
+              <div className="border-t border-line">
+                {projects.map((project) => {
+                  const index = rowIndex++;
+                  return (
+                    <ProjectRow
+                      key={project.id}
+                      project={project}
+                      index={index}
+                      reduced={reduced}
+                      onOpen={() => onOpenProject(project.id)}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
       </div>
     </section>
   );
 }
 
 function OtherExperience({
-  rooms: otherRooms,
+  items,
   reduced,
 }: {
-  rooms: Room[];
+  items: Experience[];
   reduced: boolean;
 }) {
   return (
     <section
-      className="mx-auto w-full max-w-6xl px-5 pb-20 sm:px-8 sm:pb-28"
+      className="mx-auto w-full max-w-6xl px-5 pb-16 sm:px-8 sm:pb-24"
       aria-labelledby="experience-heading"
     >
       <motion.div
@@ -286,19 +310,18 @@ function OtherExperience({
         >
           Also
         </h2>
-        <ul className="mt-8 space-y-4">
-          {otherRooms.map((room) => (
-            <li
-              key={room.id}
-              className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-4"
-            >
-              <div>
+        <ul className="mt-8 space-y-5">
+          {items.map((item) => (
+            <li key={item.id} className="border-b border-line pb-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="font-heading text-lg font-bold text-ink">
-                  {room.name}
+                  {item.name}
                 </p>
-                <p className="text-sm text-muted">{room.role}</p>
+                <p className="text-sm font-medium text-muted">{item.role}</p>
               </div>
-              <p className="text-sm font-medium text-teal">More soon</p>
+              <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted">
+                {item.summary}
+              </p>
             </li>
           ))}
         </ul>
@@ -309,10 +332,7 @@ function OtherExperience({
 
 function Contact() {
   return (
-    <footer
-      id="contact"
-      className="border-t border-line bg-ink text-panel"
-    >
+    <footer id="contact" className="border-t border-line bg-ink text-panel">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 py-14 sm:flex-row sm:items-end sm:justify-between sm:px-8 sm:py-16">
         <div>
           <p className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
@@ -367,12 +387,10 @@ function Contact() {
 export default function App() {
   const reducedMotion = useReducedMotion();
   const reduced = !!reducedMotion;
-  const featured = rooms[0];
-  const other = rooms.slice(1);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
 
   const activeProject =
-    featured.projects.find((project) => project.id === activeProjectId) ??
+    featuredWork.projects.find((project) => project.id === activeProjectId) ??
     null;
 
   useEffect(() => {
@@ -389,11 +407,11 @@ export default function App() {
       <main>
         <Hero reduced={reduced} />
         <FeaturedWork
-          room={featured}
+          room={featuredWork}
           reduced={reduced}
           onOpenProject={setActiveProjectId}
         />
-        <OtherExperience rooms={other} reduced={reduced} />
+        <OtherExperience items={otherExperience} reduced={reduced} />
         <Services reduced={reduced} />
       </main>
       <Contact />

@@ -1,15 +1,9 @@
-export type AccentColor =
-  | "teal"
-  | "mint"
-  | "coral"
-  | "saffron"
-  | "sky"
-  | "walnut";
-
 export type ProjectLinks = {
   github?: string;
   demo?: string;
 };
+
+export type ProjectGroup = "whatsapp" | "apps" | "ops";
 
 export type Project = {
   id: string;
@@ -21,6 +15,7 @@ export type Project = {
   stack: string[];
   openSource: boolean;
   links: ProjectLinks;
+  group: ProjectGroup;
 };
 
 export type Room = {
@@ -28,9 +23,16 @@ export type Room = {
   name: string;
   role: string;
   period?: string;
-  accent: AccentColor;
   intro?: string;
   projects: Project[];
+};
+
+export type Experience = {
+  id: string;
+  name: string;
+  role: string;
+  period?: string;
+  summary: string;
 };
 
 export type Service = {
@@ -50,9 +52,9 @@ export type Profile = {
 
 export const profile: Profile = {
   name: "Alisha Alvi",
-  title: "AI Automation Engineer",
+  title: "Operations & AI Automation Engineer",
   pitch:
-    "I build WhatsApp bots, AI agents and custom apps that take manual work off busy teams.",
+    "I design operational systems and AI agents — WhatsApp bots, Airtable ERPs, and custom apps — that take manual work off busy teams.",
   email: "alishaalvi745@gmail.com",
   linkedin: "https://linkedin.com/in/alisha-alvie",
   github: "https://github.com/AlishaAlvi01",
@@ -86,6 +88,12 @@ export const services: Service[] = [
   },
 ];
 
+export const projectGroups: { id: ProjectGroup; label: string }[] = [
+  { id: "whatsapp", label: "WhatsApp & AI agents" },
+  { id: "apps", label: "Apps & portals" },
+  { id: "ops", label: "Ops systems" },
+];
+
 const faisalSilkProjects: Project[] = [
   {
     id: "leo",
@@ -101,6 +109,7 @@ const faisalSilkProjects: Project[] = [
     stack: ["Cloudflare Workers", "WhatsApp Cloud API", "Groq", "Whisper"],
     openSource: false,
     links: {},
+    group: "whatsapp",
   },
   {
     id: "payment-ledger",
@@ -116,6 +125,7 @@ const faisalSilkProjects: Project[] = [
     stack: ["Cloudflare Workers", "Groq vision", "Airtable API"],
     openSource: false,
     links: {},
+    group: "whatsapp",
   },
   {
     id: "sop-assistant",
@@ -131,6 +141,7 @@ const faisalSilkProjects: Project[] = [
     stack: ["Cloudflare Workers", "KV", "Groq", "Google Docs API"],
     openSource: true,
     links: { github: "https://github.com/AlishaAlvi01" },
+    group: "whatsapp",
   },
   {
     id: "customer-portal",
@@ -145,6 +156,7 @@ const faisalSilkProjects: Project[] = [
     stack: ["Cloudflare Workers", "Airtable API"],
     openSource: false,
     links: {},
+    group: "apps",
   },
   {
     id: "sales-app",
@@ -160,6 +172,7 @@ const faisalSilkProjects: Project[] = [
     stack: ["React", "Capacitor", "Airtable"],
     openSource: false,
     links: {},
+    group: "apps",
   },
   {
     id: "tasks-app",
@@ -175,6 +188,7 @@ const faisalSilkProjects: Project[] = [
     stack: ["React", "Capacitor", "Airtable"],
     openSource: false,
     links: {},
+    group: "apps",
   },
   {
     id: "karigar-app",
@@ -190,6 +204,7 @@ const faisalSilkProjects: Project[] = [
     stack: ["React", "TypeScript", "Capacitor", "Cloudflare Workers"],
     openSource: false,
     links: {},
+    group: "apps",
   },
   {
     id: "production-manager",
@@ -204,6 +219,7 @@ const faisalSilkProjects: Project[] = [
     stack: ["React", "Vite", "Tailwind"],
     openSource: false,
     links: {},
+    group: "apps",
   },
   {
     id: "scheduler",
@@ -219,6 +235,7 @@ const faisalSilkProjects: Project[] = [
     stack: ["Python", "Google OR-Tools CP-SAT", "GitHub Actions"],
     openSource: false,
     links: {},
+    group: "ops",
   },
   {
     id: "oms",
@@ -234,6 +251,7 @@ const faisalSilkProjects: Project[] = [
     stack: ["Airtable scripting and automations"],
     openSource: false,
     links: {},
+    group: "ops",
   },
   {
     id: "crm-automations",
@@ -249,50 +267,44 @@ const faisalSilkProjects: Project[] = [
     stack: ["Airtable", "Kommo API", "Make", "n8n"],
     openSource: false,
     links: {},
+    group: "ops",
   },
 ];
 
-export const rooms: Room[] = [
-  {
-    id: "faisal-silk",
-    name: "Faisal Silk",
-    role: "Digital Operations & Systems Lead",
-    period: "Aug 2024 to Present",
-    accent: "teal",
-    intro:
-      "A made-to-order bridal brand with a team of 20+ and 100+ orders a month. I built and run its internal systems.",
-    projects: faisalSilkProjects,
-  },
+export const featuredWork: Room = {
+  id: "faisal-silk",
+  name: "Faisal Silk",
+  role: "Digital Operations & Systems Lead",
+  period: "Aug 2024 to Present",
+  intro:
+    "A made-to-order bridal brand with a team of 20+ and 100+ orders a month. I built and run its internal systems.",
+  projects: faisalSilkProjects,
+};
+
+export const otherExperience: Experience[] = [
   {
     id: "tabir",
     name: "Tabir Academy",
     role: "Social Media Manager",
-    accent: "saffron",
-    projects: [],
+    summary:
+      "Built content strategy, coordinated across teams, and grew audience across platforms.",
   },
   {
-    id: "accelerate",
-    name: "Accelerate",
-    role: "Intern",
-    accent: "sky",
-    projects: [],
+    id: "illinois-tech",
+    name: "Illinois Tech",
+    role: "Social Media Intern",
+    summary:
+      "Grew a new account from 0 to 100+ followers and helped a five-person team on a brand revamp.",
   },
   {
     id: "freelance",
-    name: "Freelance website revamp",
-    role: "Freelance",
-    accent: "coral",
-    projects: [],
+    name: "Freelance",
+    role: "Website revamp",
+    summary:
+      "Redesigned and refreshed a client website for clearer messaging and a cleaner layout.",
   },
 ];
 
-export function getRoom(roomId: string): Room | undefined {
-  return rooms.find((room) => room.id === roomId);
-}
-
-export function getProject(
-  roomId: string,
-  projectId: string,
-): Project | undefined {
-  return getRoom(roomId)?.projects.find((project) => project.id === projectId);
+export function getProject(projectId: string): Project | undefined {
+  return featuredWork.projects.find((project) => project.id === projectId);
 }
