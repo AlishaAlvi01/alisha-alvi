@@ -1,153 +1,409 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import BackToEntrance from "./components/BackToEntrance";
-import Door, {
-  clearDoorOpened,
-  wasDoorOpened,
-} from "./components/Door";
-import Footer from "./components/Footer";
-import Hall from "./components/Hall";
 import ProjectModal from "./components/ProjectModal";
-import Room from "./components/Room";
-import { getProject, getRoom } from "./content";
+import {
+  profile,
+  rooms,
+  services,
+  type Project,
+  type Room,
+} from "./content";
 
-type Route =
-  | { view: "door" }
-  | { view: "hall" }
-  | { view: "room"; roomId: string; projectId?: string };
-
-function parseHash(hash: string): Route {
-  const path = hash.replace(/^#/, "") || "/";
-  const parts = path.split("/").filter(Boolean);
-
-  if (parts[0] === "door") {
-    return { view: "door" };
-  }
-
-  if (parts[0] === "room" && parts[1]) {
-    return {
-      view: "room",
-      roomId: parts[1],
-      projectId: parts[2],
-    };
-  }
-
-  return { view: "hall" };
+function Nav() {
+  return (
+    <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 pt-6 sm:px-8">
+      <a
+        href="#top"
+        className="font-heading text-lg font-bold tracking-tight text-ink"
+      >
+        AA
+      </a>
+      <nav
+        aria-label="Page"
+        className="flex flex-wrap items-center justify-end gap-x-5 gap-y-2 text-sm font-medium text-muted"
+      >
+        <a href="#work" className="hover:text-ink">
+          Work
+        </a>
+        <a href="#services" className="hover:text-ink">
+          Services
+        </a>
+        <a href="#contact" className="hover:text-ink">
+          Contact
+        </a>
+      </nav>
+    </header>
+  );
 }
 
-function setHash(path: string) {
-  window.location.hash = path;
+function Hero({ reduced }: { reduced: boolean }) {
+  return (
+    <section
+      id="top"
+      className="relative mx-auto flex min-h-[calc(100svh-4.5rem)] w-full max-w-6xl flex-col justify-center px-5 pb-16 pt-10 sm:px-8 sm:pb-24 sm:pt-16"
+    >
+      <div className="orb orb-a" aria-hidden="true" />
+      <div className="orb orb-b" aria-hidden="true" />
+
+      <motion.p
+        className="font-heading text-[clamp(3.4rem,12vw,8.5rem)] leading-[0.9] font-extrabold tracking-[-0.05em] text-ink"
+        initial={reduced ? false : { opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {profile.name}
+      </motion.p>
+
+      <motion.div
+        className="mt-8 max-w-2xl"
+        initial={reduced ? false : { opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: reduced ? 0 : 0.12, ease: "easeOut" }}
+      >
+        <h1 className="font-heading text-2xl font-bold text-ink sm:text-3xl">
+          {profile.title}
+        </h1>
+        <p className="mt-3 text-lg leading-relaxed text-muted sm:text-xl">
+          {profile.pitch}
+        </p>
+      </motion.div>
+
+      <motion.div
+        className="mt-9 flex flex-wrap items-center gap-3"
+        initial={reduced ? false : { opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, delay: reduced ? 0 : 0.24, ease: "easeOut" }}
+      >
+        <a
+          href={`mailto:${profile.email}`}
+          className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-panel transition hover:bg-ink/90"
+        >
+          Email me
+        </a>
+        <a
+          href={profile.cv}
+          download
+          className="rounded-full bg-signal px-5 py-2.5 text-sm font-semibold text-ink transition hover:brightness-95"
+        >
+          Download CV
+        </a>
+        <a
+          href={profile.linkedin}
+          target="_blank"
+          rel="noreferrer"
+          className="rounded-full border border-ink/15 bg-panel/70 px-5 py-2.5 text-sm font-semibold text-ink backdrop-blur transition hover:border-ink/30"
+        >
+          LinkedIn
+        </a>
+        <a
+          href="#work"
+          className="text-sm font-semibold text-teal underline-offset-4 hover:underline"
+        >
+          See selected work →
+        </a>
+      </motion.div>
+    </section>
+  );
+}
+
+function Services({ reduced }: { reduced: boolean }) {
+  return (
+    <section
+      id="services"
+      className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-28"
+      aria-labelledby="services-heading"
+    >
+      <motion.div
+        initial={reduced ? false : { opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.3 }}
+        transition={{ duration: 0.45, ease: "easeOut" }}
+      >
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal">
+          Services
+        </p>
+        <h2
+          id="services-heading"
+          className="mt-3 font-heading text-3xl font-bold text-ink sm:text-4xl"
+        >
+          What I do
+        </h2>
+        <p className="mt-3 max-w-xl text-base text-muted sm:text-lg">
+          Practical AI and automation that fits how teams already work.
+        </p>
+      </motion.div>
+
+      <ol className="mt-12 divide-y divide-line border-y border-line">
+        {services.map((service, index) => (
+          <motion.li
+            key={service.title}
+            className="grid gap-3 py-6 sm:grid-cols-[4rem_minmax(0,1fr)_minmax(0,1.4fr)] sm:items-baseline sm:gap-8"
+            initial={reduced ? false : { opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{
+              duration: 0.4,
+              delay: reduced ? 0 : index * 0.05,
+              ease: "easeOut",
+            }}
+          >
+            <span className="font-heading text-sm font-bold text-teal">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <h3 className="font-heading text-xl font-bold text-ink">
+              {service.title}
+            </h3>
+            <p className="text-base leading-relaxed text-muted">
+              {service.description}
+            </p>
+          </motion.li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function ProjectRow({
+  project,
+  onOpen,
+  reduced,
+  index,
+}: {
+  project: Project;
+  onOpen: () => void;
+  reduced: boolean;
+  index: number;
+}) {
+  return (
+    <motion.button
+      type="button"
+      onClick={onOpen}
+      className="group grid w-full gap-3 border-b border-line py-5 text-left transition hover:bg-panel/60 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1.4fr)_auto] sm:items-center sm:gap-6 sm:px-3"
+      initial={reduced ? false : { opacity: 0, y: 12 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.35 }}
+      transition={{
+        duration: 0.35,
+        delay: reduced ? 0 : Math.min(index * 0.04, 0.28),
+        ease: "easeOut",
+      }}
+    >
+      <span className="font-heading text-lg font-bold text-ink group-hover:text-teal sm:text-xl">
+        {project.title}
+        {project.openSource ? (
+          <span className="ml-2 align-middle rounded-full bg-teal/10 px-2 py-0.5 text-xs font-semibold text-teal">
+            OSS
+          </span>
+        ) : null}
+      </span>
+      <span className="text-sm leading-relaxed text-muted sm:text-base">
+        {project.oneLiner}
+      </span>
+      <span className="text-sm font-semibold text-teal opacity-0 transition group-hover:opacity-100 sm:justify-self-end">
+        Details →
+      </span>
+    </motion.button>
+  );
+}
+
+function FeaturedWork({
+  room,
+  onOpenProject,
+  reduced,
+}: {
+  room: Room;
+  onOpenProject: (projectId: string) => void;
+  reduced: boolean;
+}) {
+  return (
+    <section
+      id="work"
+      className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-28"
+      aria-labelledby="work-heading"
+    >
+      <motion.div
+        initial={reduced ? false : { opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.3 }}
+        transition={{ duration: 0.45, ease: "easeOut" }}
+      >
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal">
+          Selected work
+        </p>
+        <h2
+          id="work-heading"
+          className="mt-3 font-heading text-3xl font-bold text-ink sm:text-4xl"
+        >
+          {room.name}
+        </h2>
+        <p className="mt-2 text-base font-medium text-ink/80">
+          {room.role}
+          {room.period ? ` · ${room.period}` : ""}
+        </p>
+        {room.intro ? (
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
+            {room.intro}
+          </p>
+        ) : null}
+      </motion.div>
+
+      <div className="mt-10 border-t border-line">
+        {room.projects.map((project, index) => (
+          <ProjectRow
+            key={project.id}
+            project={project}
+            index={index}
+            reduced={reduced}
+            onOpen={() => onOpenProject(project.id)}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function OtherExperience({
+  rooms: otherRooms,
+  reduced,
+}: {
+  rooms: Room[];
+  reduced: boolean;
+}) {
+  return (
+    <section
+      className="mx-auto w-full max-w-6xl px-5 pb-20 sm:px-8 sm:pb-28"
+      aria-labelledby="experience-heading"
+    >
+      <motion.div
+        initial={reduced ? false : { opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.35 }}
+        transition={{ duration: 0.4, ease: "easeOut" }}
+      >
+        <h2
+          id="experience-heading"
+          className="font-heading text-2xl font-bold text-ink sm:text-3xl"
+        >
+          Also
+        </h2>
+        <ul className="mt-8 space-y-4">
+          {otherRooms.map((room) => (
+            <li
+              key={room.id}
+              className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-4"
+            >
+              <div>
+                <p className="font-heading text-lg font-bold text-ink">
+                  {room.name}
+                </p>
+                <p className="text-sm text-muted">{room.role}</p>
+              </div>
+              <p className="text-sm font-medium text-teal">More soon</p>
+            </li>
+          ))}
+        </ul>
+      </motion.div>
+    </section>
+  );
+}
+
+function Contact() {
+  return (
+    <footer
+      id="contact"
+      className="border-t border-line bg-ink text-panel"
+    >
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 py-14 sm:flex-row sm:items-end sm:justify-between sm:px-8 sm:py-16">
+        <div>
+          <p className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
+            {profile.name}
+          </p>
+          <p className="mt-2 text-base text-panel/70">{profile.title}</p>
+          <p className="mt-5 max-w-md text-base text-panel/80">
+            Have a workflow that needs an agent, a bot, or a custom app? Let’s
+            talk.
+          </p>
+        </div>
+
+        <nav
+          aria-label="Contact and links"
+          className="flex flex-wrap items-center gap-3"
+        >
+          <a
+            href={`mailto:${profile.email}`}
+            className="rounded-full bg-signal px-4 py-2 text-sm font-semibold text-ink hover:brightness-95"
+          >
+            {profile.email}
+          </a>
+          <a
+            href={profile.linkedin}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-full border border-panel/25 px-4 py-2 text-sm font-semibold text-panel hover:border-panel/50"
+          >
+            LinkedIn
+          </a>
+          <a
+            href={profile.github}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-full border border-panel/25 px-4 py-2 text-sm font-semibold text-panel hover:border-panel/50"
+          >
+            GitHub
+          </a>
+          <a
+            href={profile.cv}
+            download
+            className="rounded-full border border-panel/25 px-4 py-2 text-sm font-semibold text-panel hover:border-panel/50"
+          >
+            Download CV
+          </a>
+        </nav>
+      </div>
+    </footer>
+  );
 }
 
 export default function App() {
   const reducedMotion = useReducedMotion();
-  const [route, setRoute] = useState<Route>(() =>
-    parseHash(window.location.hash),
-  );
-  const [introDone, setIntroDone] = useState(() => {
-    const initial = parseHash(window.location.hash);
-    if (initial.view === "door") return false;
-    return wasDoorOpened();
-  });
-  const [doorReturn, setDoorReturn] = useState(false);
-  const [doorInstance, setDoorInstance] = useState(0);
+  const reduced = !!reducedMotion;
+  const featured = rooms[0];
+  const other = rooms.slice(1);
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+
+  const activeProject =
+    featured.projects.find((project) => project.id === activeProjectId) ??
+    null;
 
   useEffect(() => {
-    const onHashChange = () => setRoute(parseHash(window.location.hash));
-    window.addEventListener("hashchange", onHashChange);
-
-    if (!window.location.hash || window.location.hash === "#") {
-      setHash("/");
-    }
-
-    return () => window.removeEventListener("hashchange", onHashChange);
-  }, []);
-
-  const room =
-    route.view === "room" ? getRoom(route.roomId) : undefined;
-  const project =
-    route.view === "room" && route.projectId
-      ? getProject(route.roomId, route.projectId)
-      : undefined;
-
-  useEffect(() => {
-    if (route.view === "room" && !room) {
-      setHash("/");
-    }
-  }, [route, room]);
-
-  useEffect(() => {
-    if (route.view === "room" && route.projectId && room && !project) {
-      setHash(`/room/${route.roomId}`);
-    }
-  }, [route, room, project]);
-
-  const showDoor =
-    route.view === "door" ||
-    (!introDone && (route.view === "hall" || !room));
-
-  const handleDoorComplete = () => {
-    setDoorReturn(false);
-    setIntroDone(true);
-    setHash("/");
-  };
-
-  const goToEntrance = () => {
-    clearDoorOpened();
-    setDoorInstance((n) => n + 1);
-    setDoorReturn(true);
-    setIntroDone(false);
-    setHash("/door");
-  };
+    if (!window.location.hash || window.location.hash === "#") return;
+    const id = window.location.hash.slice(1);
+    const el = document.getElementById(id);
+    el?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+  }, [reduced]);
 
   return (
-    <>
-      <motion.div
-        className="flex min-h-svh flex-col bg-cream text-ink"
-        initial={false}
-        animate={{ opacity: doorReturn ? 0 : 1 }}
-        transition={{
-          duration: doorReturn ? (reducedMotion ? 0.35 : 0.45) : 0,
-          ease: "easeOut",
-        }}
-      >
-        <main className={`flex-1 ${showDoor ? "" : "pt-14"}`}>
-          {route.view === "hall" || route.view === "door" || !room ? (
-            <Hall
-              introReady={introDone}
-              onOpenRoom={(roomId) => setHash(`/room/${roomId}`)}
-            />
-          ) : (
-            <Room
-              room={room}
-              onBack={() => setHash("/")}
-              onOpenProject={(projectId) =>
-                setHash(`/room/${room.id}/${projectId}`)
-              }
-            />
-          )}
-        </main>
+    <div className="site-shell">
+      <div className="atmosphere" aria-hidden="true" />
+      <Nav />
+      <main>
+        <Hero reduced={reduced} />
+        <FeaturedWork
+          room={featured}
+          reduced={reduced}
+          onOpenProject={setActiveProjectId}
+        />
+        <OtherExperience rooms={other} reduced={reduced} />
+        <Services reduced={reduced} />
+      </main>
+      <Contact />
 
-        <Footer />
-
-        {room && project ? (
-          <ProjectModal
-            project={project}
-            onClose={() => setHash(`/room/${room.id}`)}
-          />
-        ) : null}
-      </motion.div>
-
-      {!showDoor ? <BackToEntrance onClick={goToEntrance} /> : null}
-
-      {showDoor ? (
-        <Door
-          key={doorInstance}
-          returning={doorReturn}
-          onComplete={handleDoorComplete}
-          onReturnComplete={() => setDoorReturn(false)}
+      {activeProject ? (
+        <ProjectModal
+          project={activeProject}
+          onClose={() => setActiveProjectId(null)}
         />
       ) : null}
-    </>
+    </div>
   );
 }

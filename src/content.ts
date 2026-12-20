@@ -11,11 +11,6 @@ export type ProjectLinks = {
   demo?: string;
 };
 
-export type Screenshot = {
-  src: string;
-  alt: string;
-};
-
 export type Project = {
   id: string;
   title: string;
@@ -26,7 +21,6 @@ export type Project = {
   stack: string[];
   openSource: boolean;
   links: ProjectLinks;
-  screenshots: Screenshot[];
 };
 
 export type Room = {
@@ -68,15 +62,18 @@ export const profile: Profile = {
 export const services: Service[] = [
   {
     title: "WhatsApp AI agents",
-    description: "Bots that answer questions, collect details and hand off to humans.",
+    description:
+      "Bots that answer questions, collect details and hand off to humans.",
   },
   {
     title: "Airtable systems and ERPs",
-    description: "Order, task and inventory systems built around how teams already work.",
+    description:
+      "Order, task and inventory systems built around how teams already work.",
   },
   {
     title: "CRM and sales automation",
-    description: "Pipelines, commissions and customer updates without the busywork.",
+    description:
+      "Pipelines, commissions and customer updates without the busywork.",
   },
   {
     title: "Custom web and Android apps",
@@ -84,7 +81,8 @@ export const services: Service[] = [
   },
   {
     title: "Production scheduling and optimisation",
-    description: "Assign hundreds of tasks by skill and availability, with rollback.",
+    description:
+      "Assign hundreds of tasks by skill and availability, with rollback.",
   },
 ];
 
@@ -103,9 +101,6 @@ const faisalSilkProjects: Project[] = [
     stack: ["Cloudflare Workers", "WhatsApp Cloud API", "Groq", "Whisper"],
     openSource: false,
     links: {},
-    screenshots: [
-      { src: "/projects/leo/1.webp", alt: "Leo WhatsApp bot conversation" },
-    ],
   },
   {
     id: "payment-ledger",
@@ -121,12 +116,6 @@ const faisalSilkProjects: Project[] = [
     stack: ["Cloudflare Workers", "Groq vision", "Airtable API"],
     openSource: false,
     links: {},
-    screenshots: [
-      {
-        src: "/projects/payment-ledger/1.webp",
-        alt: "Payment ledger bot confirmation flow",
-      },
-    ],
   },
   {
     id: "sop-assistant",
@@ -142,9 +131,6 @@ const faisalSilkProjects: Project[] = [
     stack: ["Cloudflare Workers", "KV", "Groq", "Google Docs API"],
     openSource: true,
     links: { github: "https://github.com/AlishaAlvi01" },
-    screenshots: [
-      { src: "/projects/sop-assistant/1.webp", alt: "SOP assistant WhatsApp answers" },
-    ],
   },
   {
     id: "customer-portal",
@@ -159,9 +145,6 @@ const faisalSilkProjects: Project[] = [
     stack: ["Cloudflare Workers", "Airtable API"],
     openSource: false,
     links: {},
-    screenshots: [
-      { src: "/projects/customer-portal/1.webp", alt: "Customer portal order view" },
-    ],
   },
   {
     id: "sales-app",
@@ -177,9 +160,6 @@ const faisalSilkProjects: Project[] = [
     stack: ["React", "Capacitor", "Airtable"],
     openSource: false,
     links: {},
-    screenshots: [
-      { src: "/projects/sales-app/1.webp", alt: "Sales app customer and order screens" },
-    ],
   },
   {
     id: "tasks-app",
@@ -195,9 +175,6 @@ const faisalSilkProjects: Project[] = [
     stack: ["React", "Capacitor", "Airtable"],
     openSource: false,
     links: {},
-    screenshots: [
-      { src: "/projects/tasks-app/1.webp", alt: "Tasks app production task list" },
-    ],
   },
   {
     id: "karigar-app",
@@ -213,9 +190,6 @@ const faisalSilkProjects: Project[] = [
     stack: ["React", "TypeScript", "Capacitor", "Cloudflare Workers"],
     openSource: false,
     links: {},
-    screenshots: [
-      { src: "/projects/karigar-app/1.webp", alt: "Karigar worker app attendance screen" },
-    ],
   },
   {
     id: "production-manager",
@@ -230,12 +204,6 @@ const faisalSilkProjects: Project[] = [
     stack: ["React", "Vite", "Tailwind"],
     openSource: false,
     links: {},
-    screenshots: [
-      {
-        src: "/projects/production-manager/1.webp",
-        alt: "Production Manager Gantt chart",
-      },
-    ],
   },
   {
     id: "scheduler",
@@ -251,9 +219,6 @@ const faisalSilkProjects: Project[] = [
     stack: ["Python", "Google OR-Tools CP-SAT", "GitHub Actions"],
     openSource: false,
     links: {},
-    screenshots: [
-      { src: "/projects/scheduler/1.webp", alt: "Production scheduler assignment output" },
-    ],
   },
   {
     id: "oms",
@@ -269,9 +234,6 @@ const faisalSilkProjects: Project[] = [
     stack: ["Airtable scripting and automations"],
     openSource: false,
     links: {},
-    screenshots: [
-      { src: "/projects/oms/1.webp", alt: "Order management system dashboard" },
-    ],
   },
   {
     id: "crm-automations",
@@ -287,31 +249,8 @@ const faisalSilkProjects: Project[] = [
     stack: ["Airtable", "Kommo API", "Make", "n8n"],
     openSource: false,
     links: {},
-    screenshots: [
-      {
-        src: "/projects/crm-automations/1.webp",
-        alt: "CRM and sales automation overview",
-      },
-    ],
   },
 ];
-
-function todoProject(roomId: string): Project {
-  return {
-    id: "todo",
-    title: "TODO",
-    oneLiner: "Project details coming soon.",
-    problem: "TODO",
-    built: "TODO",
-    result: "TODO",
-    stack: ["TODO"],
-    openSource: false,
-    links: {},
-    screenshots: [
-      { src: `/projects/${roomId}/1.webp`, alt: `${roomId} project screenshot placeholder` },
-    ],
-  };
-}
 
 export const rooms: Room[] = [
   {
@@ -329,21 +268,21 @@ export const rooms: Room[] = [
     name: "Tabir Academy",
     role: "Social Media Manager",
     accent: "saffron",
-    projects: [todoProject("tabir")],
+    projects: [],
   },
   {
     id: "accelerate",
     name: "Accelerate",
     role: "Intern",
     accent: "sky",
-    projects: [todoProject("accelerate")],
+    projects: [],
   },
   {
     id: "freelance",
     name: "Freelance website revamp",
     role: "Freelance",
     accent: "coral",
-    projects: [todoProject("freelance")],
+    projects: [],
   },
 ];
 
